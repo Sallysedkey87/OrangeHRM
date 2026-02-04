@@ -1,0 +1,38 @@
+name: UI Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run TestNG Selenium tests (headless)
+        env:
+          BROWSER: chrome
+          HEADLESS: 'true'
+        run: mvn -DskipTests=false test
+
+      - name: Upload Extent report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extent-report
+          path: |
+            target/extent-report.html
+            target/screenshots/**
+            target/surefire-reports/**
+
